@@ -20,7 +20,8 @@ const posts = defineCollection({
       coverImageAlt: z.string(),
       // The CMS writes dates back as quoted strings, so coerce rather than require a Date.
       writtenOn: z.coerce.date(),
-      lastUpdatedOn: z.coerce.date().optional(),
+      // ...and writes an unset date as "", which means no date.
+      lastUpdatedOn: z.preprocess((v) => (v === '' ? undefined : v), z.coerce.date().optional()),
       description: z.string(),
       tags: z.array(z.enum(['blacksmithing', 'coding', 'woodworking'])),
       draft: z.boolean().default(false),
