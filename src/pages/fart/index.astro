@@ -1,0 +1,224 @@
+---
+// The Fast Art Format's own landing page (fart.huggett.ca). It is not part of
+// the personal site: no shared layout or stylesheet. The editor in the hero is
+// the real Uranus, built by scripts/uranus/build.sh into public/fart/uranus.
+const repo = 'https://github.com/jhuggett/fart';
+const spec = `${repo}/blob/main/spec/FORMAT.md`;
+const releases = `${repo}/releases`;
+const title = 'Fast Art Format: vector art for games';
+const description = 'The Fast Art Format is 2D and 3D game art as plain JSON. Write a .fart by hand, draw one in Uranus, and load it in any engine that can parse JSON.';
+const favicon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 0 16 6 13 16H3L0 6z" fill="#b9ff66"/></svg>')}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href={favicon} />
+  </head>
+  <body>
+    <header class="in nav">
+      <a class="logo" href="/fart"><i></i>fastart</a>
+      <nav class="links">
+        <a href="#format">Format</a>
+        <a href="#tools">Tools</a>
+        <a href="#faq">FAQ</a>
+        <a class="gh" href={repo}>GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="in hero">
+        <span class="pill">Format 1.12 adds image maps</span>
+        <h1>Vector art for games, <span>fast.</span></h1>
+        <p class="lede">The Fast Art Format is 2D and 3D game art as plain JSON. Write a <code>.fart</code> by hand, draw one in Uranus, and load it in any engine that can parse JSON.</p>
+        <div class="cta">
+          <a class="p" href={repo}>View on GitHub</a>
+          <a class="s" href={spec}>Read the spec</a>
+          <code class="cmd">npx fart validate art/</code>
+        </div>
+
+        <div class="win">
+          <div class="winbar">
+            <span class="toggle" role="group" aria-label="Sample file">
+              <button type="button" data-file="rock.fart" aria-pressed="true">2D</button>
+              <button type="button" data-file="gem.fart" aria-pressed="false">3D</button>
+            </span>
+            <span class="file" id="ur-file">Uranus — rock.fart</span>
+            <a href="/fart/uranus/" target="_blank" rel="noopener">Open full screen ↗</a>
+          </div>
+          <iframe id="ur" src="/fart/uranus/" title="Uranus, the Fast Art Format editor" loading="eager"></iframe>
+        </div>
+        <p class="hint">This is Uranus, running in your browser. Switch to 3D to edit a model. Edits stay on this page until you reload it.</p>
+      </section>
+
+      <section class="in sec" id="format">
+        <div class="eyebrow">The format</div>
+        <h2>Everything a game needs from its art. Nothing it doesn't.</h2>
+        <p class="d">A <code>.fart</code> lists shapes, the colour tokens they use, the parts they're grouped into, and the states and clips that pose and animate those parts.</p>
+        <div class="feats">
+          <div class="feat"><b>Readable by people</b><span>JSON from top to bottom. Diff it, review it, write it in a text editor.</span></div>
+          <div class="feat"><b>Palettes</b><span>Shapes name tokens, not colours. Lay a new palette over a file to reskin it.</span></div>
+          <div class="feat"><b>Poses and clips</b><span>Parented parts, states, eased clips, and IK chains solved at runtime.</span></div>
+          <div class="feat"><b>3D, projected to 2D</b><span>Model it once, then project side, top and front views, animations included.</span></div>
+          <div class="feat"><b>Scenes</b><span>A <code>.shart</code> composes farts into a scene: placed, posed and reskinned.</span></div>
+          <div class="feat"><b>Collision</b><span>Solids ride their parts. Convex hulls are generated on request.</span></div>
+        </div>
+      </section>
+
+      <section class="in sec" id="tools">
+        <div class="eyebrow">The tools</div>
+        <h2>A spec first. Everything else conforms to it.</h2>
+        <p class="d">A JSON Schema and a conformance corpus define what loads and what is refused. Every tool in the repo passes it, and none extends it.</p>
+        <div class="two">
+          <div class="code"><div class="t">terminal</div><pre><span class="c"># check every file, refs resolved</span>
+<span class="g">$</span> npx fart validate art/
+<span class="c"># 2D views of a 3D model</span>
+<span class="g">$</span> npx fart project pistol.fart --view left
+<span class="c"># hand it to any other engine</span>
+<span class="g">$</span> npx fart gltf dog.fart</pre></div>
+          <div class="code"><div class="t">draw.ts</div><pre><span class="c">// rendering is about fifty lines</span>
+for (const e of drawList(doc, "idle"))
+  for (const sh of shapesOf(doc, e.part))
+    fill(colorOf(tokens, sh.color),
+         sh.points.map((p) =&gt;
+           posePoint(p, e.part, e.sp)))</pre></div>
+        </div>
+        <div class="feats">
+          <div class="feat"><b>@fastart/core</b><span>The format as a TypeScript library with no dependencies, plus the <code>fart</code> CLI.</span></div>
+          <div class="feat"><b>Uranus</b><span>The reference editor, for macOS. Serve it to a tablet on your network and draw there.</span></div>
+          <div class="feat"><b>Odin loader</b><span>About 200 lines, with a raylib example that draws a 3D model live.</span></div>
+        </div>
+      </section>
+
+      <section class="in sec" id="faq">
+        <div class="eyebrow">FAQ</div>
+        <h2>Questions</h2>
+        <div class="faq">
+          <details open><summary>How is .fart pronounced?</summary><p>A <code>.fart</code> file is pronounced dot-f-art. It holds Fast Art. A <code>.shart</code> file is a Scene Hierarchy of Art, pronounced dot-s-h-art.</p></details>
+          <details><summary>Is this a serious project?</summary><p>This is a serious project for serious people.</p></details>
+          <details><summary>Can I share farts between projects?</summary><p>Yes. A fart refers to its palettes by relative path, so a folder of art moves as a unit.</p></details>
+          <details><summary>Does it work with my engine?</summary><p>If your engine parses JSON, yes. There are reference loaders for TypeScript and Odin, and <code>fart gltf</code> exports to everything else.</p></details>
+        </div>
+      </section>
+
+      <section class="in end">
+        <h2>Start making fast art.</h2>
+        <div class="cta"><a class="p" href={repo}>View on GitHub</a><a class="s" href={releases}>Download Uranus</a></div>
+      </section>
+    </main>
+
+    <footer class="in foot"><span>fastart</span></footer>
+  </body>
+</html>
+
+<script>
+  const toggle = document.querySelector('.toggle')!;
+  toggle.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    for (const x of toggle.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+    document.getElementById('ur-file')!.textContent = `Uranus — ${b.dataset.file}`;
+    const ur = (document.getElementById('ur') as HTMLIFrameElement).contentWindow as Window & { openSample?: (rel: string) => Promise<void> };
+    await ur.openSample?.(b.dataset.file!);
+  });
+</script>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #07080c; color-scheme: dark; scroll-behavior: smooth; }
+  body { margin: 0; color: #e9ecf5; font: 16px/1.55 system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  code, pre { font-family: ui-monospace, Menlo, monospace; }
+  p code, span code, li code { font-size: 0.88em; color: #e9ecf5; }
+</style>
+
+<style>
+  .in { width: min(1080px, 100%); margin: 0 auto; padding-inline: 32px; }
+
+  .nav { display: flex; justify-content: space-between; align-items: center; padding-top: 18px; padding-bottom: 18px; font-size: 14px; color: #8b91a5; }
+  .logo { color: #e9ecf5; font-weight: 700; letter-spacing: -0.3px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .logo i { width: 16px; height: 16px; background: #b9ff66; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); display: block; }
+  .links { display: flex; align-items: center; gap: 22px; }
+  .links a:hover { color: #e9ecf5; }
+  .gh { color: #e9ecf5; box-shadow: inset 0 0 0 1px #2a2e3b; padding: 5px 12px; border-radius: 8px; }
+
+  .hero { padding-top: 72px; }
+  .pill { display: inline-block; font-size: 13px; color: #b9ff66; border: 1px solid #2c3a17; background: #121a08; padding: 3px 12px; border-radius: 99px; }
+  h1 { font: 800 clamp(40px, 7vw, 76px)/1 system-ui, sans-serif; letter-spacing: -0.045em; margin: 18px 0 18px; max-width: 13ch; }
+  h1 span { color: #b9ff66; }
+  .lede { color: #a3a9bd; max-width: 50ch; font-size: 19px; margin: 0; }
+  .cta { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; align-items: center; }
+  .cta a { font-size: 15px; font-weight: 600; padding: 11px 18px; border-radius: 9px; }
+  .cta .p { background: #b9ff66; color: #07080c; }
+  .cta .p:hover { background: #ccff8f; }
+  .cta .s { box-shadow: inset 0 0 0 1px #2a2e3b; }
+  .cta .s:hover { box-shadow: inset 0 0 0 1px #4a5068; }
+  .cmd { font-size: 13px; color: #8b91a5; padding-left: 6px; }
+
+  .win { margin-top: 48px; border-radius: 14px; background: #10121a; box-shadow: 0 0 0 1px #23273a, 0 40px 80px -40px rgb(185 255 102 / 0.22); overflow: hidden; }
+  .winbar { font: 12px ui-monospace, Menlo, monospace; color: #6c7287; padding: 9px 14px; border-bottom: 1px solid #23273a; display: flex; justify-content: space-between; gap: 12px; }
+  .winbar { align-items: center; }
+  .winbar .file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .winbar a { white-space: nowrap; }
+  .winbar a:hover { color: #e9ecf5; }
+  .toggle { display: flex; padding: 2px; border-radius: 7px; box-shadow: inset 0 0 0 1px #23273a; }
+  .toggle button { font: 600 12px ui-monospace, Menlo, monospace; color: #8b91a5; background: none; border: 0; padding: 3px 10px; border-radius: 5px; cursor: pointer; }
+  .toggle button:hover { color: #e9ecf5; }
+  .toggle button[aria-pressed='true'] { background: #b9ff66; color: #07080c; }
+  .toggle button:focus-visible { outline: 2px solid #b9ff66; outline-offset: 1px; }
+  iframe { display: block; width: 100%; height: min(640px, 75vh); border: 0; background: #1b1b1b; }
+  .hint { font-size: 13px; color: #6c7287; margin: 12px 0 0; }
+
+  .sec { padding-top: 112px; }
+  .eyebrow { font-weight: 600; font-size: 14px; color: #b9ff66; }
+  h2 { font: 750 clamp(28px, 4vw, 40px)/1.1 system-ui, sans-serif; letter-spacing: -0.03em; margin: 8px 0 12px; max-width: 22ch; }
+  .d { color: #a3a9bd; max-width: 58ch; margin: 0; font-size: 17px; }
+  .feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: #1a1d29; margin-top: 32px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px #1a1d29; }
+  .feat { background: #0b0d13; padding: 22px 22px 24px; }
+  .feat b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .feat span { color: #8b91a5; font-size: 15px; }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 32px; }
+  .code { background: #0b0d13; border-radius: 12px; box-shadow: 0 0 0 1px #1a1d29; overflow: hidden; }
+  .code .t { font: 12px ui-monospace, Menlo, monospace; color: #6c7287; padding: 9px 14px; border-bottom: 1px solid #1a1d29; }
+  .code pre { margin: 0; padding: 16px; font-size: 13.5px; line-height: 1.65; color: #c9cede; overflow-x: auto; }
+  .code .c { color: #5d6378; }
+  .code .g { color: #b9ff66; }
+  .two + .feats { margin-top: 16px; }
+
+  .faq { margin-top: 24px; border-top: 1px solid #1a1d29; max-width: 760px; }
+  .faq details { border-bottom: 1px solid #1a1d29; padding: 18px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: #6c7287; font-weight: 400; }
+  .faq details[open] summary::after { content: '−'; }
+  .faq p { color: #a3a9bd; margin: 10px 0 0; max-width: 60ch; }
+
+  .end { margin-top: 112px; padding-top: 64px; padding-bottom: 64px; border-top: 1px solid #151824; }
+  .end h2 { margin-bottom: 4px; }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: #5d6378; font-size: 14px; padding-bottom: 32px; }
+  .foot a:hover { color: #e9ecf5; }
+
+  @media (max-width: 860px) {
+    .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two + .feats { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .feats { grid-template-columns: 1fr; }
+    .in { padding-inline: 20px; }
+    .links a:not(.gh) { display: none; }
+    .hero { padding-top: 40px; }
+    .lede { font-size: 17px; }
+    .two { grid-template-columns: 1fr; }
+    iframe { height: 520px; }
+    .sec { padding-top: 80px; }
+  }
+</style>
