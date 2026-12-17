@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import type { Find } from '../../lib/finds';
+
+interface Props {
+  find: Find;
+}
+
+const { find } = Astro.props;
+const { title, model, photo, photoAlt, material, period, tags } = find.data;
+---
+
+<li class="card" data-tags={tags.join(' ')}>
+  <a href={`/collection/${find.id}`}>
+    <div class="card-plinth">
+      {photo ? (
+        <Image src={photo} alt={photoAlt ?? title} widths={[400, 800]} sizes="(min-width: 900px) 30vw, 90vw" />
+      ) : (
+        <model-viewer
+          src={model}
+          alt={title}
+          loading="lazy"
+          reveal="auto"
+          interaction-prompt="none"
+          disable-zoom
+          disable-pan
+          disable-tap
+          shadow-intensity="1"
+          environment-image="neutral"
+          rotation-per-second="40deg"
+          tabindex="-1"
+        />
+      )}
+    </div>
+    <div class="card-label">
+      <span class="accession">{find.accession}</span>
+      <h2>{title}</h2>
+      <p>{[material, period].filter(Boolean).join(' · ')}</p>
+    </div>
+  </a>
+</li>

@@ -1,0 +1,65 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Layout from '../../layouts/CollectionLayout.astro';
+import ModelViewer from '../../components/collection/ModelViewer.astro';
+import { getFinds, formatDate, type Find } from '../../lib/finds';
+
+export async function getStaticPaths() {
+  const finds = await getFinds();
+  return finds.map((find, i) => ({
+    params: { id: find.id },
+    props: { find, prev: finds[i - 1], next: finds[i + 1] },
+  }));
+}
+
+interface Props {
+  find: Find;
+  prev?: Find;
+  next?: Find;
+}
+
+const { find, prev, next } = Astro.props;
+const { title, description, model, photo, photoAlt, foundOn, location, material, period, dimensions, tags, cameraOrbit, autoRotate } = find.data;
+const { Content } = await render(find);
+const poster = photo ? (await getImage({ src: photo, width: 1200 })).src : undefined;
+
+const details: [string, string | undefined][] = [
+  ['Material', material],
+  ['Period', period],
+  ['Dimensions', dimensions],
+  ['Found', formatDate(foundOn)],
+  ['Findspot', location],
+];
+---
+
+<Layout title={title} description={description} image={poster}>
+  <article class="exhibit">
+    <ModelViewer src={model} alt={photoAlt ?? title} poster={poster} cameraOrbit={cameraOrbit} autoRotate={autoRotate} />
+
+    <aside class="placard">
+      <span class="accession">{find.accession}</span>
+      <h1>{title}</h1>
+      <p class="placard-desc">{description}</p>
+
+      <dl>
+        {details.filter(([, v]) => v).map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+
+      <div class="notes"><Content /></div>
+
+      {tags.length > 0 && (
+        <ul class="tags">{tags.map((t) => <li>{t}</li>)}</ul>
+      )}
+
+      <a class="download" href={model} download>Download scan (.glb)</a>
+    </aside>
+  </article>
+
+  <nav class="exhibit-nav">
+    {prev ? <a href={`/collection/${prev.id}`} rel="prev"><small>← Previous</small><span>{prev.data.title}</span></a> : <span />}
+    {next ? <a href={`/collection/${next.id}`} rel="next" class="next"><small>Next →</small><span>{next.data.title}</span></a> : <span />}
+  </nav>
+</Layout>

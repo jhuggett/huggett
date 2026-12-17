@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/CollectionLayout.astro';
+import { COLLECTION as SITE } from '../../lib/collection';
+---
+
+<Layout title="About">
+  <section class="intro about">
+    <p class="eyebrow">About the collection</p>
+    <h1>Small things, kept</h1>
+    <p class="lede">
+      This is a catalogue of things I've found. Each one is scanned with photogrammetry and shown as a 3D model you can turn over in your hands —
+      the way you would if you'd found it yourself.
+    </p>
+    <p>
+      Accession numbers follow the pattern <code>HF.year.number</code>, in the order things were found.
+      Every scan can be downloaded as a <code>.glb</code> file. On a phone, tap <em>View in your space</em>
+      to place the object on your own table in AR.
+    </p>
+    <p>Kept by {SITE.author}. More of my work lives <a href="/">on my main site</a>.</p>
+  </section>
+</Layout>

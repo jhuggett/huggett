@@ -14,6 +14,15 @@ media:
     # No public_base: these live under src/ so Astro can optimise them, and are
     # referenced by repository path (src/assets/posts/…) — see src/content.config.ts.
 
+  - name: models
+    # 3D scans for /collection, served as-is from public/; src/content.config.ts strips `public/`.
+    path: "public/models/**/*.{glb,gltf}"
+    mime_types: ["model/gltf-binary", "model/gltf+json", "application/octet-stream"]
+  - name: find-photos
+    # Photos of finds for /collection; under src/ so Astro optimises them.
+    path: "src/assets/finds/**/*.{jpeg,jpg,png,webp}"
+    mime_types: ["image/*"]
+
 content_models:
   - name: posts
     path: "src/content/posts/*.md"
@@ -95,3 +104,62 @@ content_models:
       - name: draft
         type: boolean
         display: { component: switch }
+
+  - name: finds
+    path: "src/content/finds/*.md"
+    label: "{{title}}"
+    filename: "{{slugify title}}"
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: string
+        required: true
+        display: { component: textarea }
+      - name: model
+        label: 3D scan (.glb)
+        type: string
+        required: true
+        display: { component: media, media: models, store_as: repo }
+      - name: photo
+        label: Photo (optional poster)
+        type: string
+        display: { component: media, media: find-photos, store_as: repo }
+      - name: photoAlt
+        label: Photo alt text
+        type: string
+      - name: foundOn
+        label: Found on
+        type: string
+        required: true
+        display: { component: date }
+      - name: location
+        label: Findspot
+        type: string
+      - name: material
+        type: string
+      - name: period
+        type: string
+      - name: dimensions
+        type: string
+      - name: accession
+        label: Accession no. (blank = automatic)
+        type: string
+      - name: cameraOrbit
+        label: Camera orbit (e.g. 30deg 70deg 105%)
+        type: string
+      - name: autoRotate
+        label: Auto-rotate (off for one-sided scans)
+        type: boolean
+        display: { component: switch }
+      - name: tags
+        type: array
+        of: string
+        display: { component: list }
+      - name: draft
+        type: boolean
+        display: { component: switch }
+      - name: body
+        type: string
+        display: { component: body, source: body, format: markdown, flavor: gfm }

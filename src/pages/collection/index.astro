@@ -1,0 +1,52 @@
+---
+import Layout from '../../layouts/CollectionLayout.astro';
+import FindCard from '../../components/collection/FindCard.astro';
+import { getFinds } from '../../lib/finds';
+import { COLLECTION as SITE } from '../../lib/collection';
+
+const finds = (await getFinds()).reverse(); // newest first on the gallery wall
+const tags = [...new Set(finds.flatMap((f) => f.data.tags))].sort();
+---
+
+<Layout>
+  <section class="intro">
+    <p class="eyebrow">Catalogue of finds</p>
+    <h1>{SITE.name}</h1>
+    <p class="lede">{SITE.tagline}. Each object is photogrammetry-scanned and shown here in three dimensions — pick one up and turn it over.</p>
+    <p class="count">{finds.length} {finds.length === 1 ? 'object' : 'objects'} on display</p>
+  </section>
+
+  {tags.length > 1 && (
+    <nav class="filters" aria-label="Filter by tag">
+      <button type="button" data-tag="" aria-pressed="true">All</button>
+      {tags.map((t) => <button type="button" data-tag={t} aria-pressed="false">{t}</button>)}
+    </nav>
+  )}
+
+  <ul class="gallery">
+    {finds.map((find) => <FindCard find={find} />)}
+  </ul>
+</Layout>
+
+<script>
+  import '@google/model-viewer';
+
+  // Cards without a photo show the model; turn it slowly while hovered.
+  for (const card of document.querySelectorAll<HTMLElement>('.card')) {
+    const mv = card.querySelector('model-viewer');
+    if (!mv) continue;
+    card.addEventListener('pointerenter', () => mv.setAttribute('auto-rotate', ''));
+    card.addEventListener('pointerleave', () => mv.removeAttribute('auto-rotate'));
+  }
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tag ?? '';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      for (const card of document.querySelectorAll<HTMLElement>('.card')) {
+        card.hidden = !!tag && !(card.dataset.tags ?? '').split(' ').includes(tag);
+      }
+    });
+  }
+</script>

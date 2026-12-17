@@ -1,0 +1,61 @@
+---
+import '../styles/collection.css';
+import Touchmark from '../components/Touchmark.astro';
+import { COLLECTION as SITE } from '../lib/collection';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description = SITE.tagline, image } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={SITE.name} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url)} />}
+    <script is:inline>
+      // Enable meshopt-compressed scans (see public/decoders/meshopt.js). Must run before model-viewer loads.
+      self.ModelViewerElement = { ...self.ModelViewerElement, meshoptDecoderLocation: '/decoders/meshopt.js' };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href={SITE.base} class="site-mark" aria-label={`${SITE.name} — home`}>
+        <Touchmark class="collection-touchmark" />
+        <span>{SITE.name}</span>
+      </a>
+      <nav class="site-nav">
+        <a href={SITE.base} class:list={{ active: !path.startsWith(`${SITE.base}/about`) }}>Collection</a>
+        <a href={`${SITE.base}/about`} class:list={{ active: path.startsWith(`${SITE.base}/about`) }}>About</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <span>© {new Date().getFullYear()} {SITE.author}</span>
+      <a href="/">Joel Huggett →</a>
+    </footer>
+  </body>
+</html>
